@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Vidéo WAN 2.2</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+        h1 {
+            text-align: center;
+            color: #00d9ff;
+            text-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
+        }
+        #status {
+            text-align: center;
+            font-size: 1.2em;
+            padding: 20px;
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        video {
+            width: 100%;
+            max-width: 800px;
+            display: block;
+            margin: 20px auto;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+        button {
+            display: block;
+            margin: 20px auto;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            background: linear-gradient(135deg, #00d9ff 0%, #0099cc 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+        }
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 WAN 2.2 - Génération Image vers Vidéo</h1>
+        <button id="generateBtn" onclick="generateVideo()">Générer la vidéo</button>
+        <div id="status">Cliquez sur le bouton pour générer la vidéo</div>
+    </div>
+
+    <script src="https://js.puter.com/v2/"></script>
+    <script>
+        let timerInterval = null;
+        const status = document.getElementById('status');
+        const generateBtn = document.getElementById('generateBtn');
+
+        function startTimer() {
+            const startTime = Date.now();
+            timerInterval = setInterval(() => {
+                const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+                status.textContent = `⏳ Génération en cours... (${elapsed} secondes)`;
+            }, 100);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function generateVideo() {
+            generateBtn.disabled = true;
+            startTimer();
+            
+            puter.ai.txt2vid(
+                "A dynamic graffiti art character. A boy painted with spray paint comes to life from a concrete wall. He sings an English rap song at a very fast pace while striking a classic, energetic rapper pose. The scene is set under an urban railway bridge at night. The lighting comes from a single streetlight, creating a cinematic atmosphere full of high energy and amazing detail.",
+                {
+                    model: "wan-ai/wan2.2-i2v-a14b",
+                    image_url: "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250925/wpimhv/rap.png"
+                }
+            )
+            .then(videoElement => {
+                stopTimer();
+                
+                // Supprimer les anciennes vidéos s'il y en a
+                const existingVideos = document.querySelectorAll('video');
+                existingVideos.forEach(v => v.remove());
+                
+                videoElement.controls = true;
+                videoElement.autoplay = true;
+                videoElement.loop = true;
+                document.querySelector('.container').appendChild(videoElement);
+                
+                const totalTime = ((Date.now() - Date.parse(status.textContent.match(/\(([\d.]+) secondes\)/)?.[1] + 's ago') || Date.now()) / 1000).toFixed(1);
+                status.textContent = `✅ Vidéo générée avec succès!`;
+                generateBtn.disabled = false;
+                generateBtn.textContent = 'Générer une nouvelle vidéo';
+            })
+            .catch(error => {
+                console.error(error);
+                stopTimer();
+                status.textContent = `❌ Erreur: ${JSON.stringify(error)}`;
+                generateBtn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>
